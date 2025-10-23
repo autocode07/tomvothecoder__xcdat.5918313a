@@ -392,26 +392,6 @@ class DataArrayBoundsAccessor:
         # TODO: Handle when there is more than one bounds per coordinate.
         return {k: v[0] for k, v in vardict.items() if v}
 
-    def get_bounds(self, coord: Coord) -> xr.DataArray:
-        """Get bounds corresponding to a coordinate key.
-
-        Parameters
-        ----------
-        coord : Coord
-            Name of the coordinate whose bounds are desired.
-
-        Returns
-        -------
-        DataArray
-            The bounds for a coordinate key.
-
-        Notes
-        -----
-        Based on ``cf_xarray.accessor.CFDatasetAccessor.get_bounds``.
-        """
-        # TODO: Handle when there is more than bounds dimension
-        return apply_mapper(_variables(_single(_get_bounds)), self._dataarray, coord)[0]
-
     def get_bounds_dim_name(self, coord: Coord) -> Hashable:
         """Get bounds dimension name corresponding to coordinate key.
 
