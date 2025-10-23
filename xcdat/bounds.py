@@ -209,12 +209,18 @@ class DatasetBoundsAccessor:
         TypeError
             If no matching coordinate is found in the Dataset.
         """
-        try:
-            matching_coord = self._dataset.cf[coord]
-        except KeyError:
-            raise KeyError(f"No matching coordinates for coord: {coord}")
-
-        return matching_coord
+        # Try to get the coordinate by name from the dataset
+        coord_name = coord.name if hasattr(coord, 'name') else str(coord)
+    
+        if coord_name in self.ds.coords:
+            return self.ds.coords[coord_name]
+    
+        # If not found in coords, check if it's a dimension coordinate
+        if coord_name in self.ds.dims:
+            return self.ds[coord_name]
+    
+        # If still not found, raise TypeError
+        raise TypeError(f"No matching coordinate '{coord_name}' found in the Dataset.")
 
 
 @xr.register_dataarray_accessor("bounds")
