@@ -94,20 +94,6 @@ class DatasetBoundsAccessor:
                 f"arguments include: {', '.join(SUPPORTED_COORDS)}."
             )
 
-        try:
-            bounds = self._dataset.cf.get_bounds(coord)
-        except KeyError:
-            bounds = None
-            if bounds is None and not allow_generating:
-                raise ValueError(
-                    f"{coord} bounds were not found in the dataset, bounds must be generated"
-                )
-
-            logger.info(
-                f"{coord} bounds were not found in the dataset, generating bounds."
-            )
-            bounds = self._generate_bounds(coord, width)
-
         return bounds
 
     def _generate_bounds(
