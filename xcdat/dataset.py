@@ -188,12 +188,6 @@ def decode_time_units(dataset: xr.Dataset):
     time = dataset["time"]
     units_attr = time.attrs.get("units")
 
-    if units_attr is None:
-        raise KeyError(
-            "No 'units' attribute found for time coordinate. Make sure to open "
-            "the dataset with `decode_times=False`."
-        )
-
     units, reference_date = units_attr.split(" since ")
     non_cf_units_to_freq = {"months": "MS", "years": "YS"}
 
