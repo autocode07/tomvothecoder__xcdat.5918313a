@@ -40,21 +40,30 @@ class DatasetBoundsAccessor:
     >>> lat_bounds = ds.bounds.get_bounds("lat", allow_generating=False)
     """
 
-    def __init__(self, dataset: xr.Dataset):
-        self._dataset: xr.Dataset = dataset
+    def _get_coord(self, coord: Coord) -> xr.DataArray:
+        """Get the matching coordinate in the dataset.
 
-    def get_bounds_for_all_coords(self, allow_generating=True) -> xr.Dataset:
-        """Gets existing bounds or generates new ones for supported coordinates.
+        Parameters
+        ----------
+        coord : Coord
+            The coordinate.
 
         Returns
         -------
-        xr.Dataset
-        """
-        for coord in [*self._dataset.coords]:
-            if coord in SUPPORTED_COORDS:
-                self.get_bounds(coord, allow_generating)
+        xr.DataArray
+            Matching coordinate in the Dataset.
 
-        return self._dataset
+        Raises
+        ------
+        TypeError
+            If no matching coordinate is found in the Dataset.
+        """
+        try:
+            matching_coord = self._dataset.cf[coord]
+        except KeyError:
+            raise KeyError(f"No matching coordinates for coord: {coord}")
+
+        return matching_coord
 
     def get_bounds(
         self,
@@ -109,6 +118,22 @@ class DatasetBoundsAccessor:
             bounds = self._generate_bounds(coord, width)
 
         return bounds
+
+    def __init__(self, dataset: xr.Dataset):
+        self._dataset: xr.Dataset = dataset
+
+    def get_bounds_for_all_coords(self, allow_generating=True) -> xr.Dataset:
+        """Gets existing bounds or generates new ones for supported coordinates.
+
+        Returns
+        -------
+        xr.Dataset
+        """
+        for coord in [*self._dataset.coords]:
+            if coord in SUPPORTED_COORDS:
+                self.get_bounds(coord, allow_generating)
+
+        return self._dataset
 
     def _generate_bounds(
         self,
@@ -190,31 +215,6 @@ class DatasetBoundsAccessor:
         self._dataset[da_coord.name].attrs["bounds"] = var_name
 
         return self._dataset[var_name]
-
-    def _get_coord(self, coord: Coord) -> xr.DataArray:
-        """Get the matching coordinate in the dataset.
-
-        Parameters
-        ----------
-        coord : Coord
-            The coordinate.
-
-        Returns
-        -------
-        xr.DataArray
-            Matching coordinate in the Dataset.
-
-        Raises
-        ------
-        TypeError
-            If no matching coordinate is found in the Dataset.
-        """
-        try:
-            matching_coord = self._dataset.cf[coord]
-        except KeyError:
-            raise KeyError(f"No matching coordinates for coord: {coord}")
-
-        return matching_coord
 
 
 @xr.register_dataarray_accessor("bounds")
