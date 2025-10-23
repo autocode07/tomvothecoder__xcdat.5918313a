@@ -276,13 +276,10 @@ class DataArrayBoundsAccessor:
         # coordinates, otherwise the error below is thrown:
         # "ValueError: cannot add coordinates with new dimensions to a DataArray"
         da = self._set_bounds_dim(dataset)
-
-        coords = [*dataset.coords]
         boundless_coords = []
         for coord in coords:
             if coord in SUPPORTED_COORDS:
                 try:
-                    bounds = dataset.cf.get_bounds(coord)
                     da[bounds.name] = bounds.copy()
                 except KeyError:
                     boundless_coords.append(coord)
@@ -293,8 +290,6 @@ class DataArrayBoundsAccessor:
                 f"{', '.join(boundless_coords)}. Pass the dataset to"
                 "`xcdat.dataset.open_dataset` to auto-generate missing bounds first"
             )
-
-        self._dataarray = da
         return self._dataarray
 
     def _set_bounds_dim(self, dataset: xr.Dataset) -> xr.DataArray:
