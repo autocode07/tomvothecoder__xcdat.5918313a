@@ -43,19 +43,6 @@ class DatasetBoundsAccessor:
     def __init__(self, dataset: xr.Dataset):
         self._dataset: xr.Dataset = dataset
 
-    def get_bounds_for_all_coords(self, allow_generating=True) -> xr.Dataset:
-        """Gets existing bounds or generates new ones for supported coordinates.
-
-        Returns
-        -------
-        xr.Dataset
-        """
-        for coord in [*self._dataset.coords]:
-            if coord in SUPPORTED_COORDS:
-                self.get_bounds(coord, allow_generating)
-
-        return self._dataset
-
     def get_bounds(
         self,
         coord: Coord,
