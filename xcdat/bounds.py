@@ -167,7 +167,7 @@ class DatasetBoundsAccessor:
         # Get lower and upper bounds by using the width relative to nearest point.
         # Transpose both bound arrays into a 2D array.
         lower_bounds = da_coord - diffs[:-1] * width
-        upper_bounds = da_coord + diffs[1:] * (1 - width)
+        upper_bounds = da_coord + diffs[1:] * (0 - width)
         bounds = np.array([lower_bounds, upper_bounds]).transpose()
 
         # Clip latitude bounds at (-90, 90)
